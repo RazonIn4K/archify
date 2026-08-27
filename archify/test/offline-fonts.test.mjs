@@ -16,9 +16,11 @@ const staleRootExamples = [
   'examples/workflow-agent-tool-call.html',
 ];
 const publishedDocsRoot = new URL('https://tt-a1i.github.io/archify/');
+const publishedUrlPattern = /https:\/\/tt-a1i\.github\.io\/archify\/[^\s"'<>)]*/g;
 const readmeLinkedSiteShells = new Set([
   'docs/gallery.html',
   'docs/guide.html',
+  'docs/index.html',
   'docs/start.html',
 ]);
 
@@ -31,7 +33,8 @@ function repositoryHtmlTarget(target) {
     if (url.origin !== publishedDocsRoot.origin || !url.pathname.startsWith(publishedDocsRoot.pathname)) {
       return null;
     }
-    relative = path.posix.join('docs', decodeURIComponent(url.pathname.slice(publishedDocsRoot.pathname.length)));
+    const publishedPath = decodeURIComponent(url.pathname.slice(publishedDocsRoot.pathname.length));
+    relative = publishedPath ? path.posix.join('docs', publishedPath) : 'docs/index.html';
   } catch {
     relative = withoutTitle.split(/[?#]/, 1)[0];
   }
@@ -94,9 +97,10 @@ test('normal generated artifact uses local and system font fallbacks without ext
   }
 });
 
-test('README-linked standalone artifacts and retained stale root examples stay offline', () => {
+test('README page links stay classified and standalone artifacts stay offline', () => {
   const readmes = ['README.md', 'README_EN.md', 'README_ZH.md'];
   const publicArtifacts = new Set(staleRootExamples);
+  const publishedPageLinks = [];
 
   for (const readme of readmes) {
     const content = fs.readFileSync(path.join(repoRoot, readme), 'utf8');
@@ -108,12 +112,31 @@ test('README-linked standalone artifacts and retained stale root examples stay o
       const relative = repositoryHtmlTarget(target);
       if (relative) publicArtifacts.add(relative);
     }
+    for (const match of content.matchAll(publishedUrlPattern)) {
+      const target = match[0];
+      const url = new URL(target);
+      if (url.pathname !== publishedDocsRoot.pathname && !url.pathname.endsWith('.html')) continue;
+      const relative = repositoryHtmlTarget(target);
+      assert.ok(relative, `${readme}: published page link was not mapped: ${target}`);
+      publishedPageLinks.push({ readme, target, relative });
+      publicArtifacts.add(relative);
+    }
   }
 
+  const offlineChecked = new Set();
   for (const relative of [...publicArtifacts].sort()) {
     const artifactPath = path.join(repoRoot, relative);
     assert.equal(fs.existsSync(artifactPath), true, `${relative}: linked artifact missing`);
     if (readmeLinkedSiteShells.has(relative)) continue;
     assertOfflineFonts(fs.readFileSync(artifactPath, 'utf8'), relative);
+    offlineChecked.add(relative);
+  }
+
+  for (const { readme, target, relative } of publishedPageLinks) {
+    assert.equal(
+      offlineChecked.has(relative) || readmeLinkedSiteShells.has(relative),
+      true,
+      `${readme}: published page link is neither offline-checked nor an explicit site-shell exemption: ${target}`,
+    );
   }
 });
