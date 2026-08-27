@@ -15,6 +15,33 @@ const staleRootExamples = [
   'examples/sequence-cache-miss.html',
   'examples/workflow-agent-tool-call.html',
 ];
+const publishedDocsRoot = new URL('https://tt-a1i.github.io/archify/');
+const readmeLinkedSiteShells = new Set([
+  'docs/gallery.html',
+  'docs/guide.html',
+  'docs/start.html',
+]);
+
+function repositoryHtmlTarget(target) {
+  const withoutTitle = target.trim().replace(/^<|>$/g, '');
+  let relative;
+
+  try {
+    const url = new URL(withoutTitle);
+    if (url.origin !== publishedDocsRoot.origin || !url.pathname.startsWith(publishedDocsRoot.pathname)) {
+      return null;
+    }
+    relative = path.posix.join('docs', decodeURIComponent(url.pathname.slice(publishedDocsRoot.pathname.length)));
+  } catch {
+    relative = withoutTitle.split(/[?#]/, 1)[0];
+  }
+
+  const normalized = path.posix.normalize(relative);
+  if (!normalized.endsWith('.html') || path.posix.isAbsolute(normalized) || normalized.startsWith('../')) {
+    return null;
+  }
+  return normalized;
+}
 
 function assertOfflineFonts(artifact, label) {
   const externalLinks = [...artifact.matchAll(/<link\b[^>]*\bhref=(['"])(https?:\/\/.*?)\1/gi)]
@@ -29,6 +56,11 @@ function assertOfflineFonts(artifact, label) {
     artifact,
     /https:\/\/fonts\.(?:googleapis|gstatic)\.com/i,
     `${label}: Google Fonts URL`,
+  );
+  assert.doesNotMatch(
+    artifact,
+    /Google-Fonts <link> in the host document/i,
+    `${label}: stale Google Fonts host-document claim`,
   );
   assert.match(
     artifact,
@@ -62,20 +94,26 @@ test('normal generated artifact uses local and system font fallbacks without ext
   }
 });
 
-test('README-linked artifacts and retained stale root examples stay offline', () => {
+test('README-linked standalone artifacts and retained stale root examples stay offline', () => {
   const readmes = ['README.md', 'README_EN.md', 'README_ZH.md'];
   const publicArtifacts = new Set(staleRootExamples);
 
   for (const readme of readmes) {
     const content = fs.readFileSync(path.join(repoRoot, readme), 'utf8');
-    for (const match of content.matchAll(/\]\((examples\/[^)#?]+\.html)(?:[?#][^)]*)?\)/g)) {
-      publicArtifacts.add(match[1]);
+    const targets = [
+      ...[...content.matchAll(/\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g)].map(match => match[1]),
+      ...[...content.matchAll(/\bhref=(["'])(.*?)\1/gi)].map(match => match[2]),
+    ];
+    for (const target of targets) {
+      const relative = repositoryHtmlTarget(target);
+      if (relative) publicArtifacts.add(relative);
     }
   }
 
   for (const relative of [...publicArtifacts].sort()) {
     const artifactPath = path.join(repoRoot, relative);
     assert.equal(fs.existsSync(artifactPath), true, `${relative}: linked artifact missing`);
+    if (readmeLinkedSiteShells.has(relative)) continue;
     assertOfflineFonts(fs.readFileSync(artifactPath, 'utf8'), relative);
   }
 });
