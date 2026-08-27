@@ -4850,14 +4850,7 @@ html[data-theme="dark"] body{background:#071019!important;background-image:none!
       } catch (_) {}
     })();
   &lt;/script&gt;
-  &lt;!-- Async font load: a blackholed network must not block first paint.
-       The body font stack falls back to system monospace until it lands. --&gt;
-  &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
-  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap&quot;
-        rel=&quot;stylesheet&quot; media=&quot;print&quot; onload=&quot;this.media=&#39;all&#39;&quot;&gt;
-  &lt;noscript&gt;
-    &lt;link href=&quot;https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
-  &lt;/noscript&gt;
+  &lt;!-- Generated artifacts use installed local and system font fallbacks only. --&gt;
   &lt;style&gt;
     /* ==========================================================
        THEME VARIABLES — switch by toggling [data-theme] on &lt;html&gt;
@@ -10922,9 +10915,9 @@ html[data-theme="dark"] body{background:#071019!important;background-image:none!
         // Prepend a local()-only @font-face block for each weight so that the
         // sandboxed image-rendering context used during PNG/JPEG/WebP export
         // can find JetBrains Mono if the user has it installed locally, and
-        // falls through cleanly to the monospace stack otherwise. The usual
-        // Google-Fonts &lt;link&gt; in the host document is unreachable from the
-        // serialized SVG, so url()-sourced faces would just hang.
+        // falls through cleanly to the monospace stack otherwise. The
+        // serialized SVG cannot inherit host-document fonts, so url()-sourced
+        // faces would just hang.
         var fontFallback = [400, 500, 600, 700].map(function (w) {
           return &quot;@font-face { font-family: &#39;JetBrains Mono&#39;; font-weight: &quot; + w +
                  &quot;; src: local(&#39;JetBrains Mono&#39;), local(&#39;JetBrainsMono-Regular&#39;); }&quot;;
@@ -19775,14 +19768,7 @@ html[data-theme="dark"] body{background:#071019!important;background-image:none!
       } catch (_) {}
     })();
   &lt;/script&gt;
-  &lt;!-- Async font load: a blackholed network must not block first paint.
-       The body font stack falls back to system monospace until it lands. --&gt;
-  &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
-  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap&quot;
-        rel=&quot;stylesheet&quot; media=&quot;print&quot; onload=&quot;this.media=&#39;all&#39;&quot;&gt;
-  &lt;noscript&gt;
-    &lt;link href=&quot;https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
-  &lt;/noscript&gt;
+  &lt;!-- Generated artifacts use installed local and system font fallbacks only. --&gt;
   &lt;style&gt;
     /* ==========================================================
        THEME VARIABLES — switch by toggling [data-theme] on &lt;html&gt;
@@ -25852,9 +25838,9 @@ html[data-theme="dark"] body{background:#071019!important;background-image:none!
         // Prepend a local()-only @font-face block for each weight so that the
         // sandboxed image-rendering context used during PNG/JPEG/WebP export
         // can find JetBrains Mono if the user has it installed locally, and
-        // falls through cleanly to the monospace stack otherwise. The usual
-        // Google-Fonts &lt;link&gt; in the host document is unreachable from the
-        // serialized SVG, so url()-sourced faces would just hang.
+        // falls through cleanly to the monospace stack otherwise. The
+        // serialized SVG cannot inherit host-document fonts, so url()-sourced
+        // faces would just hang.
         var fontFallback = [400, 500, 600, 700].map(function (w) {
           return &quot;@font-face { font-family: &#39;JetBrains Mono&#39;; font-weight: &quot; + w +
                  &quot;; src: local(&#39;JetBrains Mono&#39;), local(&#39;JetBrainsMono-Regular&#39;); }&quot;;
