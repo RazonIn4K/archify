@@ -3567,6 +3567,7 @@
       }
       .toolbar {
         position: relative;
+        flex-wrap: wrap;
         justify-content: flex-end;
         width: max-content;
         max-width: 100%;
@@ -3895,6 +3896,11 @@
       }
     }
 
+    @media (max-width: 440px) {
+      #theme-label, #preset-label, #present-label { display: none; }
+      .toolbar #btn-preset { min-width: 0; }
+    }
+
     @media (max-width: 420px) {
       .export-menu-section { grid-template-columns: 1fr; }
       .export-menu-heading,
@@ -3913,8 +3919,8 @@
     @media (max-width: 360px) {
       .toolbar { gap: 0.25rem; }
       .toolbar button { padding-right: 0.58rem; padding-left: 0.58rem; }
+      .toolbar #btn-export { padding-right: 0.58rem; padding-left: 0.58rem; }
       .toolbar #btn-motion { min-width: 4.4rem; padding-right: 0.58rem; padding-left: 0.58rem; }
-      #theme-label, #preset-label, #present-label { display: none; }
       .guided-view-handoff { max-width: 6.5rem; }
     }
 

@@ -462,6 +462,51 @@ test('Radar, Passport, Legend, and Dock remain mutually clear on desktop and nar
   }
 });
 
+test('the complete mobile toolbar stays inside the viewport at narrow widths', {
+  skip: chromePath ? false : 'Set ARCHIFY_CHROME to run the real browser regression.',
+}, async () => {
+  const browser = new ChromeVisualBrowser(chromePath);
+  try {
+    const artifact = render('sequence', CASES.sequence);
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 320, height: 568 },
+    ]) {
+      const sessionId = await load(browser, artifact, viewport);
+      const receipt = await evaluate(browser, sessionId, `(function () {
+        var toolbar = document.querySelector('.toolbar');
+        var toolbarRect = toolbar.getBoundingClientRect();
+        var controls = Array.prototype.map.call(toolbar.children, function (element) {
+          if (getComputedStyle(element).display === 'none') return null;
+          var rect = element.getBoundingClientRect();
+          return {
+            id: element.id || element.className,
+            left: rect.left,
+            right: rect.right,
+            width: rect.width
+          };
+        }).filter(Boolean);
+        return {
+          innerWidth: window.innerWidth,
+          documentScrollWidth: document.documentElement.scrollWidth,
+          toolbar: { left: toolbarRect.left, right: toolbarRect.right, width: toolbarRect.width },
+          controls: controls
+        };
+      })()`);
+      const message = `${viewport.width}x${viewport.height}: ${JSON.stringify(receipt)}`;
+      assert.ok(receipt.toolbar.left >= 0, message);
+      assert.ok(receipt.toolbar.right <= receipt.innerWidth, message);
+      assert.ok(receipt.documentScrollWidth <= receipt.innerWidth, message);
+      assert.equal(receipt.controls.length, 5, message);
+      assert.equal(receipt.controls.every((control) => (
+        control.width > 0 && control.left >= 0 && control.right <= receipt.innerWidth
+      )), true, message);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('mobile, embed, hidden Legend, and print keep reserve at zero', {
   skip: chromePath ? false : 'Set ARCHIFY_CHROME to run the real browser regression.',
 }, async () => {
