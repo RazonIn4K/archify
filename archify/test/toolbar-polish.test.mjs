@@ -33,6 +33,9 @@ test('export menu has grouped, single-column rows and a zoom-safe width', () => 
 
 test('mobile menus share one viewport-safe placement and disabled exports remain explicit', () => {
   assert.match(template, /@media \(max-width: 720px\)[\s\S]*?\.toolbar \.preset-menu,[\s\S]*?\.toolbar \.export-menu \{[\s\S]*?position: fixed;/);
+  assert.match(template, /@media \(max-width: 720px\)[\s\S]*?\.toolbar \{[\s\S]*?position: relative;[\s\S]*?flex-wrap: wrap;/);
+  assert.match(template, /@media \(max-width: 440px\) \{[\s\S]*?#theme-label, #preset-label, #present-label \{ display: none; \}[\s\S]*?\.toolbar #btn-preset \{ min-width: 0; \}/);
+  assert.match(template, /@media \(max-width: 360px\) \{[\s\S]*?\.toolbar #btn-export \{ padding-right: 0\.58rem; padding-left: 0\.58rem; \}/);
   assert.match(template, /\.toolbar \.export-menu button:disabled \{[\s\S]*?cursor: not-allowed;/);
   assert.doesNotMatch(template, /it\.style\.opacity = '0\.5'/);
 });
